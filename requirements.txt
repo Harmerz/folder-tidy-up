@@ -1,0 +1,32 @@
+# Local AI File Organizer - dependencies
+# Core app runs on the Python stdlib; only python-dotenv is truly required (for .env config).
+
+python-dotenv>=1.0
+
+# Document extraction (recommended)
+pymupdf>=1.23
+python-docx>=1.1
+charset-normalizer>=3.3
+
+# Image metadata / EXIF (recommended for Image Organizer)
+pillow>=10.0
+exifread>=3.0
+imagehash>=4.3
+
+# OCR - Windows built-in OCR engine. Offline, no extra binary, no model download.
+# (The older all-in-one `winsdk` package has no Python 3.13 wheel; these split
+#  winrt-* packages are the current distribution and do.)
+winrt-Windows.Media.Ocr>=3.2; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging>=3.2; sys_platform == "win32"
+winrt-Windows.Storage>=3.2; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=3.2; sys_platform == "win32"
+winrt-Windows.Globalization>=3.2; sys_platform == "win32"
+winrt-Windows.Foundation>=3.2; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=3.2; sys_platform == "win32"
+
+# GUI (desktop UI: `organizer gui`)
+PySide6-Essentials>=6.6
+
+# OCR alternatives (optional)
+# pytesseract>=0.3.10      # also needs the Tesseract binary on PATH
+# paddleocr>=2.7           # heavy; only if you want PaddleOCR

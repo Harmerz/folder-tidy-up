@@ -1,0 +1,28 @@
+[project]
+name = "local-ai-file-organizer"
+version = "0.1.0"
+description = "Local-first AI file organizer. AI proposes, user approves, Python executes."
+readme = "README.md"
+requires-python = ">=3.10"
+# Core runs on stdlib only (urllib for LLM HTTP, sqlite3 for history).
+# Extractors are optional: install extras for richer content reading.
+dependencies = []
+
+[project.optional-dependencies]
+docs = ["pymupdf>=1.23", "python-docx>=1.1", "charset-normalizer>=3.3"]
+images = ["pillow>=10.0", "exifread>=3.0", "imagehash>=4.3"]
+gui = ["PySide6>=6.6"]
+all = [
+    "pymupdf>=1.23", "python-docx>=1.1", "charset-normalizer>=3.3",
+    "pillow>=10.0", "exifread>=3.0", "imagehash>=4.3",
+]
+
+[project.scripts]
+organizer = "app.main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

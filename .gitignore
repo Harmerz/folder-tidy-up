@@ -1,0 +1,27 @@
+# secrets / local config
+.env
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# app data / local outputs
+*.db
+last_plan.json
+
+# graphify caches (keep graph.json + report; drop internals)
+graphify-out/.graphify_*
+graphify-out/cache/
+graphify-out/
+
+# packaging output
+dist/
+build/
+packaging/Output/
+*.spec.bak
+docs/
