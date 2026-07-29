@@ -4,31 +4,54 @@ Local-first desktop file organizer. **AI proposes, user approves, Python execute
 AI only suggests names and folders — every rename/move/undo runs through predictable Python.
 Main analysis stays on your machine.
 
-Status: **working MVP CLI** (Milestones 1–4 + basic image support). GUI is future work.
+Status: **MVP complete.** CLI + desktop GUI, both LLM backends working end-to-end, OCR,
+vision, GPU support, folder-merge, duplicates/versions, rules, undo, packaged installer.
 
-## Install (venv)
+**Contents:** [Quick start](#quick-start) · [Configure with `.env`](#configure-with-env) ·
+[Desktop UI](#desktop-ui) · [Usage (CLI)](#usage-cli) · [OCR](#ocr) · [GPU](#gpu) ·
+[Safety](#safety) · [Building a standalone app](#building-a-standalone-app) ·
+[Layout](#layout)
 
-```bash
+## Quick start
+
+```powershell
+# 1. Create and activate a virtual environment
 python -m venv .venv
-# Windows:
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-# POSIX:
-# source .venv/bin/activate && pip install -r requirements.txt
+.venv\Scripts\Activate.ps1
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Register the `organizer` command (optional but recommended)
+pip install -e .
+
+# 4. Create your config
+copy .env.example .env
+
+# 5. Run it
+organizer gui
 ```
 
-Only `python-dotenv` is strictly required; the rest of `requirements.txt` are the recommended
-document/image extractors. Run everything as `.venv\Scripts\python.exe -m app.main <command>`
-(shown as `organizer` below for brevity).
+Steps 3–4 are what most people hit trouble with:
+
+- **`organizer : command not found`** — step 3 (`pip install -e .`) was skipped, or the venv
+  isn't activated. It always works without installing anything, from anywhere in the repo:
+  ```powershell
+  python -m app.main gui
+  ```
+  (used as `organizer <command>` for brevity everywhere below — swap in `python -m app.main`
+  if you skipped step 3).
+- **No `.env` file** — the app still runs (falls back to an offline heuristic classifier), but
+  step 4 is what lets you point it at a real model. See [Configure with `.env`](#configure-with-env).
+
+Only `python-dotenv` is strictly required in `requirements.txt`; the rest are the recommended
+document/image extractors and the PySide6 GUI.
 
 ## Configure with `.env`
 
-All config lives in a `.env` file at the project root (gitignored). Copy the template:
-
-```bash
-cp .env.example .env
-```
-
-The organizer needs a model to classify files. Pick **one** backend by editing `.env`
+All config lives in a `.env` file at the project root (gitignored) — created in Quick start
+step 4 (`copy .env.example .env`). The organizer needs a model to classify files. Pick **one**
+backend by editing `.env`
 (or via `organizer config ...`, which writes `.env` for you):
 
 ### 1. Local LLM (Ollama)
@@ -233,6 +256,18 @@ Measured on an RTX 3050 Laptop (4 GB, driver 546.12) with `qwen3:4b`:
 
 `organizer gpu` reads Ollama's own log and tells you when this is what is happening, along
 with the fix. Updating the NVIDIA driver also restores the CUDA path.
+
+**`setx` doesn't affect Ollama until it restarts.** `setx` only writes the registry — every
+process already running (including the Ollama tray app) keeps its old environment. After
+running `setx OLLAMA_LLM_LIBRARY vulkan`:
+
+1. Right-click the Ollama icon in the system tray → **Quit Ollama** (closing the window is not
+   enough, it keeps running in the tray).
+2. Reopen Ollama from the Start Menu. It re-reads the registry on a fresh launch.
+3. Confirm with `organizer gpu` — the loaded model should show `76%+ GPU`, not `CPU only`.
+
+If it still shows `CPU only`, check Task Manager for a leftover `ollama.exe` /
+`ollama app.exe` process and end it before reopening.
 
 ## Safety
 
